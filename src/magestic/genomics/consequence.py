@@ -137,6 +137,9 @@ class VariantConsequence:
 # ---------------------------------------------------------------- primitives
 
 
+_UP_COMP = str.maketrans("ACGTNacgtn", "TGCANtgcan")
+
+
 def _rev_comp(seq: str) -> str:
     return seq.translate(str.maketrans("ACGTNacgtn", "TGCANtgcan"))[::-1]
 
@@ -525,6 +528,124 @@ def annotate_variant(
     prot_alt = translate(build_cds(edited, shifted, strand))
     kind, change, changes, detail = _classify_indel(prot_ref, prot_alt, ref, alt, codon)
     return VariantConsequence(kind, change, changes, gene, detail)
+
+
+@dataclass(frozen=True)
+class AlternativeStarts:
+    """Where translation could begin once a design has destroyed the annotated ATG.
+
+    🔴 ``start_lost`` NAMES THE DAMAGE AND NOT THE OUTCOME, and the outcome is not one thing. Of 7
+    real designs that destroy a start methionine, measured on a shipped pool: 2 have an in-frame ATG
+    at residue 2, so the protein is one residue shorter and probably near-native; 2 have no usable
+    start until residue 32 and ALSO in-frame ATGs 12 and 15 codons upstream, so the gene could make
+    a truncated or an extended protein; and 3 have no in-frame ATG anywhere in the CDS and an
+    in-frame stop just upstream, which is a true null.
+
+    One label covering all three is wrong in both directions, so this enumerates the candidates and
+    makes no call. ``verdict`` is always ``"inspect"``.
+    """
+
+    gene: str
+    reference_start_codon: str
+    edited_start_codon: str
+    reference_protein_len: int
+    #: ``(residue, residues_lost, blocked_by_stop)`` for in-frame ATGs inside the CDS, nearest first
+    downstream: Tuple[Tuple[int, int, bool], ...] = ()
+    #: ``(codons_upstream, overlaps_gene)`` for in-frame ATGs 5' of the annotated start
+    upstream: Tuple[Tuple[int, str], ...] = ()
+    #: codons upstream at which an in-frame stop is hit, beyond which no upstream start can reach
+    upstream_stop_at: Optional[int] = None
+    verdict: str = "inspect"
+
+    @property
+    def nearest_usable_downstream(self) -> Optional[Tuple[int, int]]:
+        """``(residue, residues_lost)`` of the first in-frame ATG no stop precedes."""
+        for res, lost, blocked in self.downstream:
+            if not blocked:
+                return (res, lost)
+        return None
+
+
+def alternative_starts(
+    genome: Dict[str, str],
+    model: CdsModel,
+    gene: str,
+    chrom: str,
+    pos0: int,
+    ref: str,
+    alt: str,
+    *,
+    upstream_nt: int = 300,
+    max_candidates: int = 4,
+    gene_index: Optional[Dict[str, List[Tuple[int, int, str]]]] = None,
+) -> AlternativeStarts:
+    """Enumerate the starts a ``start_lost`` design leaves available. Makes no call.
+
+    An upstream ATG is only a plausible start if no in-frame stop lies between it and the annotated
+    start, AND the sequence it sits in is not another gene's CDS — an "N-terminal extension" running
+    into a neighbouring ORF is an artifact of looking, not a protein. Pass ``gene_index`` (from
+    :func:`build_gene_index`) to have that checked; without it the overlap column reads ``unknown``.
+    """
+    ref, alt = (ref or "").upper(), (alt or "").upper()
+    g_chrom, strand, exons = model[gene]
+    seq = genome[chrom]
+    cds_ref = build_cds(seq, exons, strand)
+    edited = seq[:pos0] + alt + seq[pos0 + len(ref):]
+    cds_alt = build_cds(edited, exons, strand)
+    prot_ref, prot_alt = translate(cds_ref), translate(cds_alt)
+
+    first_stop = prot_alt.find("*")
+    down: List[Tuple[int, int, bool]] = []
+    for i in range(1, len(prot_alt)):
+        if cds_alt[i * 3 : i * 3 + 3] == "ATG":
+            down.append((i + 1, i, 0 <= first_stop < i))
+            if len(down) >= max_candidates:
+                break
+
+    # the genomic sequence 5' of the annotated start, in coding orientation, with its coordinates
+    if strand == "+":
+        a0 = exons[0][0]
+        lo = max(0, a0 - upstream_nt)
+        up_seq, up_lo = seq[lo:a0], lo
+    else:
+        b0 = exons[-1][1]
+        hi = min(len(seq), b0 + upstream_nt)
+        up_seq, up_lo = seq[b0:hi].translate(_UP_COMP)[::-1], b0
+    drop = len(up_seq) % 3
+    usable = up_seq[drop:] if drop else up_seq
+    codons = [usable[i : i + 3] for i in range(0, len(usable) - 2, 3)]
+
+    up: List[Tuple[int, str]] = []
+    stop_at: Optional[int] = None
+    for k in range(len(codons) - 1, -1, -1):
+        gained = len(codons) - k
+        codon = codons[k]
+        if codon in ("TAA", "TAG", "TGA"):
+            stop_at = gained
+            break
+        if codon == "ATG":
+            overlap = "unknown"
+            if gene_index is not None:
+                # the genome position of this codon's first base
+                if strand == "+":
+                    gpos = up_lo + drop + k * 3
+                else:
+                    gpos = up_lo + (len(up_seq) - drop - k * 3) - 1
+                others = [g for g in genes_at(gene_index, chrom, gpos) if g != gene]
+                overlap = ",".join(others) if others else "none"
+            up.append((gained, overlap))
+            if len(up) >= max_candidates:
+                break
+
+    return AlternativeStarts(
+        gene=gene,
+        reference_start_codon=cds_ref[:3],
+        edited_start_codon=cds_alt[:3],
+        reference_protein_len=len(prot_ref),
+        downstream=tuple(down),
+        upstream=tuple(up),
+        upstream_stop_at=stop_at,
+    )
 
 
 def annotate_overlapping(
