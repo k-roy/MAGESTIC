@@ -22,7 +22,7 @@
 # Input: Raw paired-end FASTQ files on Oak (*_R1.fastq.gz, *_R2.fastq.gz)
 # Output: Collapsed FASTQ files on Oak with read counts in header
 #
-# Storage pattern per CLAUDE.md:
+# Storage pattern:
 #   Oak (input) -> Scratch (processing) -> Oak (output)
 #
 # Usage:
@@ -53,7 +53,7 @@ source /path/to/anaconda3/etc/profile.d/conda.sh
 conda activate base
 
 # ============================================================================
-# Configuration - BASE_DIR pattern per CLAUDE.md
+# Configuration - BASE_DIR pattern
 # ============================================================================
 
 BASE_DIR="/path/to"
@@ -67,7 +67,7 @@ RAW_DATA_DIR="${PROJECT_DIR}/raw_data/${DATATYPE}"
 PROCESSED_DATA_DIR="${PROJECT_DIR}/processed_data/${DATATYPE}"
 
 # Scratch paths (high-bandwidth job I/O)
-# Use SCRATCH for all intermediate processing per CLAUDE.md
+# Use SCRATCH for all intermediate processing
 SCRATCH_WORK_DIR="${SCRATCH}/${PROJECT}/${SCREEN_NAME}/${DATATYPE}/step_01_${SLURM_JOB_ID:-$$}"
 
 # Common scripts

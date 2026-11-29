@@ -7,7 +7,7 @@ This module provides common functions for classifying variant effects
 - variant_annotation_harmonization pipeline
 - bc1_from_screen pipeline
 
-Author: Kevin Roy / Claude
+Author: Kevin Roy
 Date: 2026-02-02
 """
 

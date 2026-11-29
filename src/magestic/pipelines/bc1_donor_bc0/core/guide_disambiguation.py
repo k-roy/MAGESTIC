@@ -18,7 +18,7 @@ IMPACT:
 In the 20250912_SpG_QTL_screen, this fixes ~10,400 BC1s (47% of "imperfect guide" cases),
 reducing guide mismatches from 10-16 down to 1-2.
 
-Author: Kevin Roy / Claude
+Author: Kevin Roy
 Date: 2026-02-04
 """
 

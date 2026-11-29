@@ -8,7 +8,7 @@ Usage:
     python run_guide_disambiguation.py --project /path/to/project
     python run_guide_disambiguation.py --input ref_table.tsv --output ref_table_fixed.tsv
 
-Author: Kevin Roy / Claude
+Author: Kevin Roy
 Date: 2026-02-04
 """
 
