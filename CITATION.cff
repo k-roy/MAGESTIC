@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "MAGESTIC: multiplexed CRISPR library design and analysis for functional genomics"
+abstract: >-
+  MAGESTIC designs multiplexed guide and donor oligo libraries for CRISPR editing in
+  yeast and analyzes the sequencing data those libraries produce, covering barcode
+  counting, editing outcome calling, and the figures built from them.
+type: software
+authors:
+  - given-names: Kevin
+    family-names: Roy
+version: v8-nns-remap-20261031
+date-released: 2026-10-31
+commit: 963c98e06989374ddeb7f5041489da00e494c531
+license: MIT
+repository-code: "https://github.com/k-roy/MAGESTIC"
+keywords:
+  - CRISPR
+  - functional genomics
+  - yeast
+  - guide RNA
+  - donor DNA
+  - barcode sequencing
+  - library design
+
+# TODO (DOI): this software has no DOI yet.
+#
+# A repository URL is not an archived artifact, and the Zenodo route archives
+# RELEASES rather than tags, so the GitHub to Zenodo integration has to be
+# switched on BEFORE a release is published or the release we care about is not
+# captured. The order is therefore:
+#
+#   1. enable Zenodo archiving for k-roy/MAGESTIC,
+#   2. publish the release,
+#   3. add the DOI here as an `identifiers` entry and as the top level `doi` key:
+#
+#        doi: 10.5281/zenodo.XXXXXXX
+#        identifiers:
+#          - type: doi
+#            value: 10.5281/zenodo.XXXXXXX
+#            description: "Archived snapshot of the release cited above."
+#
+# Until then the honest citation is the repository plus the commit recorded above.
