@@ -1,5 +1,5 @@
 # Snakemake profile for Sherlock (mylab) — snakemake 9.x + executor-plugin-slurm 2.x.
-# Encodes the lab cluster traps (see SGTC CLAUDE.md "Cluster traps that apply").
+# Encodes the lab cluster traps.
 #
 # Use:  snakemake --snakefile Snakefile --configfile config/screens/<screen>.yaml \
 #                 --workflow-profile profiles/sherlock

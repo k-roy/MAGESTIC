@@ -3,7 +3,7 @@
 # Used by the Snakemake workflow OR can be submitted standalone via the
 # `sherlock-sbatch` skill.
 #
-# Encodes the four documented Sherlock traps from CLAUDE.md:
+# Encodes the four documented Sherlock traps:
 #   - set -u AFTER source ~/.bashrc (COLORTERM is unbound in 256term.sh)
 #   - AVX-512 SIGILL constraint for numpy/MKL-heavy Python
 #   - LD_LIBRARY_PATH propagation when SSH-driving sbatch

@@ -148,7 +148,7 @@ needs rpy2+R — gate behind availability check, never hard-fail the whole run).
   real paths (origin is public; the repo was history-scrubbed — see memory
   `public_repos_scrubbed`).
 - **Sherlock ControlMaster discipline:** serial ssh only, never close the master, heavy work
-  → sbatch (see project CLAUDE.md). Background long jobs; watch via one completion-loop.
+  → sbatch. Background long jobs; watch via one completion-loop.
 - **~5 orphan core modules** (`causality, empirical_thresholds, library_calibration,
   noise_assessment, sublibrary`, ~2,100 LOC) are invoked by nothing — out of scope here;
   wire or delete in a separate pass (note, don't touch).
